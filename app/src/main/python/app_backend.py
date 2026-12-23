@@ -6,6 +6,15 @@ from urllib.parse import urlparse, parse_qs
 # Reuse generation/storage logic by importing bot module after env is set by android_runner/MainActivity.
 import SingerEssamBot as bot
 
+# Disable Telegram side effects inside the Android app.
+bot.send = lambda *a, **k: None
+bot.answer_cb = lambda *a, **k: None
+bot.edit = lambda *a, **k: False
+try:
+    bot.API = None
+except Exception:
+    pass
+
 HOST = "127.0.0.1"
 PORT = 8765
 JOBS = {}
