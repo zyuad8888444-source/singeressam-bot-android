@@ -11,6 +11,11 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.SingerEssamBot">
+        <provider
+            android:name=".SongProvider"
+            android:authorities="com.mh.singeressambot.files"
+            android:exported="true"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

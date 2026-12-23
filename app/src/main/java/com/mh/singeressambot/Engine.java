@@ -13,6 +13,8 @@ class Engine {
         void on(String stage, String text, int pct);
     }
 
+    private static Http.Session warmSession;
+
     private final Store store;
     private final File dir;
 
@@ -41,6 +43,8 @@ class Engine {
     }
 
     private Http.Session reuse() {
+        if (warmSession != null && sessionAlive(warmSession)) return warmSession;
+        warmSession = null;
         JSONArray accounts = store.accounts();
         for (int i = 0; i < accounts.length(); i++) {
             try {
@@ -49,6 +53,7 @@ class Engine {
                 s.loadCookies(o.optString("cookies", "[]"));
                 if (s.hasSession() && sessionAlive(s)) {
                     store.touchAccount(o.optString("email", ""));
+                    warmSession = s;
                     return s;
                 }
                 store.markAccount(o.optString("email", ""), "dead");
@@ -79,17 +84,18 @@ class Engine {
                 r = Http.post(s, BASE + "/api/auth/sign-up/email", body);
             } catch (Exception e) {
                 last = String.valueOf(e.getMessage());
-                Thread.sleep(1200);
+                Thread.sleep(450);
                 continue;
             }
             if (r.code >= 200 && r.code < 300 && s.hasSession()) {
                 store.saveAccount(email, password, s.dumpCookies());
+                warmSession = s;
                 p.on("auth", "حساب المحرك جاهز", 14);
                 return s;
             }
             if (r.code >= 200 && r.code < 300 && box != null) {
                 p.on("auth", "بانتظار رسالة التحقق...", 12);
-                JSONObject payload = box.poll(75);
+                JSONObject payload = box.poll(45);
                 if (payload != null) {
                     String link = payload.optString("link", "");
                     String otp = payload.optString("otp", "");
@@ -100,6 +106,7 @@ class Engine {
                         }
                         if (sessionAlive(s)) {
                             store.saveAccount(email, password, s.dumpCookies());
+                            warmSession = s;
                             p.on("auth", "تم التفعيل بالرابط", 14);
                             return s;
                         }
@@ -112,6 +119,7 @@ class Engine {
                                         "{\"email\":\"" + email + "\",\"otp\":\"" + otp + "\"}");
                                 if (vr.code >= 200 && vr.code < 300 && (s.hasSession() || sessionAlive(s))) {
                                     store.saveAccount(email, password, s.dumpCookies());
+                                    warmSession = s;
                                     p.on("auth", "تم التفعيل بالرمز", 14);
                                     return s;
                                 }
@@ -127,6 +135,7 @@ class Engine {
                             "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
                     if (r2.code >= 200 && r2.code < 300 && s.hasSession()) {
                         store.saveAccount(email, password, s.dumpCookies());
+                        warmSession = s;
                         p.on("auth", "دخول حساب المحرك", 14);
                         return s;
                     }
@@ -134,7 +143,7 @@ class Engine {
                 }
             }
             last = "signup http " + r.code;
-            Thread.sleep(1200);
+            Thread.sleep(450);
         }
         for (String domain : new String[]{"gmail.com", "outlook.com", "hotmail.com", "proton.me", "yahoo.com"}) {
             String email = Http.rand("abcdefghijklmnopqrstuvwxyz0123456789", 12) + "@" + domain;
@@ -146,6 +155,7 @@ class Engine {
                                 + "\",\"name\":\"" + email.split("@")[0] + "\"}");
                 if (r.code >= 200 && r.code < 300 && s.hasSession()) {
                     store.saveAccount(email, password, s.dumpCookies());
+                    warmSession = s;
                     p.on("auth", "حساب المحرك جاهز (direct)", 14);
                     return s;
                 }
@@ -168,13 +178,20 @@ class Engine {
     JSONArray generate(String prompt, Progress p) throws Exception {
         String failedEmail = null;
         Exception last = null;
-        for (int attempt = 1; attempt <= 3; attempt++) {
+        for (int attempt = 1; attempt <= store.maxAttempts(); attempt++) {
             Http.Session s = getSession(p, failedEmail);
             failedEmail = null;
             p.on("gen", "إرسال الطلب للمحرك...", 20);
             try {
-                String genBody = "{\"model\":\"V4\",\"prompt\":" + JSONObject.quote(prompt)
-                        + ",\"instrumental\":false,\"customMode\":false,\"title\":\"\",\"style\":\"\"}";
+                String fullPrompt = prompt;
+                String extra = store.extraStyle().trim();
+                if (!extra.isEmpty()) fullPrompt = prompt + ", " + extra;
+                String style = store.customMode() ? extra : "";
+                String genBody = "{\"model\":" + JSONObject.quote(store.model())
+                        + ",\"prompt\":" + JSONObject.quote(fullPrompt)
+                        + ",\"instrumental\":" + store.instrumental()
+                        + ",\"customMode\":" + store.customMode()
+                        + ",\"title\":\"\",\"style\":" + JSONObject.quote(style) + "}";
                 Http.Resp r = Http.post(s, BASE + "/api/p1_generate/suno", genBody);
                 if (r.code == 401 || r.code == 402) {
                     failedEmail = firstSessionEmail(s);
@@ -189,10 +206,10 @@ class Engine {
                     continue;
                 }
                 p.on("poll", "المحرك يعمل على الأغنية...", 30);
-                long deadline = System.currentTimeMillis() + 420000L;
+                long deadline = System.currentTimeMillis() + store.timeoutSec() * 1000L;
                 boolean finished = false;
                 while (System.currentTimeMillis() < deadline) {
-                    Http.Resp pr = Http.get(s, BASE + "/api/p1_callbacks/suno?taskId=" + Http.enc(taskId));
+                    Http.Resp pr = Http.fastGet(s, BASE + "/api/p1_callbacks/suno?taskId=" + Http.enc(taskId));
                     if (pr.code == 401) {
                         failedEmail = firstSessionEmail(s);
                         break;
@@ -210,7 +227,7 @@ class Engine {
                         }
                     } catch (Exception ignored) {
                     }
-                    Thread.sleep(2500);
+                    Thread.sleep(store.pollMs());
                 }
                 if (!finished) {
                     if (failedEmail != null) continue;
@@ -284,9 +301,12 @@ class Engine {
                     }
                     String coverName = "";
                     if (store.keepCover()) {
-                        List<String> coverUrls = Http.mediaCandidates(Http.collect(tr,
-                                "imageUrl", "image_url", "sourceImageUrl", "source_image_url",
-                                "coverUrl", "cover_url", "imageLargeUrl", "image_large_url"));
+                        String[] coverKeys = store.highQualityCover()
+                                ? new String[]{"imageLargeUrl", "image_large_url", "imageUrl", "image_url",
+                                        "sourceImageUrl", "source_image_url", "coverUrl", "cover_url"}
+                                : new String[]{"imageUrl", "image_url", "sourceImageUrl", "source_image_url",
+                                        "coverUrl", "cover_url", "imageLargeUrl", "image_large_url"};
+                        List<String> coverUrls = Http.mediaCandidates(Http.collect(tr, coverKeys));
                         File cover = new File(dir, "c_" + stamp + "_" + i + ".jpg");
                         for (String u : coverUrls) {
                             if (Http.download(s, u, cover, imageHeaders())) {
@@ -315,7 +335,8 @@ class Engine {
             } catch (Exception e) {
                 last = e;
                 if (failedEmail == null) failedEmail = firstSessionEmail(s);
-                Thread.sleep(1000 * attempt);
+                warmSession = null;
+                Thread.sleep(450 * attempt);
             }
         }
         throw new Exception(last == null ? "فشل التوليد" : last.getMessage());

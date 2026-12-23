@@ -167,7 +167,11 @@ class Http {
     }
 
     static Resp get(Session s, String url) throws Exception {
-        return req(s, "GET", url, null, null, 12000, 45000, true);
+        return req(s, "GET", url, null, null, 10000, 30000, true);
+    }
+
+    static Resp fastGet(Session s, String url) throws Exception {
+        return req(s, "GET", url, null, null, 6000, 12000, true);
     }
 
     static Resp post(Session s, String url, String jsonBody) throws Exception {

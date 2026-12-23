@@ -129,6 +129,93 @@ class Store extends SQLiteOpenHelper {
         db.update("engine_accounts", cv, "email=?", new String[]{email});
     }
 
+
+    int pollMs() {
+        String v = getSetting("poll_ms", "1200");
+        try {
+            int n = Integer.parseInt(v);
+            return Math.max(500, Math.min(5000, n));
+        } catch (Exception e) {
+            return 1200;
+        }
+    }
+
+    int timeoutSec() {
+        String v = getSetting("timeout_sec", "300");
+        try {
+            int n = Integer.parseInt(v);
+            return Math.max(60, Math.min(900, n));
+        } catch (Exception e) {
+            return 300;
+        }
+    }
+
+    int maxAttempts() {
+        String v = getSetting("max_attempts", "3");
+        try {
+            int n = Integer.parseInt(v);
+            return Math.max(1, Math.min(6, n));
+        } catch (Exception e) {
+            return 3;
+        }
+    }
+
+    String model() {
+        String v = getSetting("model", "V4");
+        return v.isEmpty() ? "V4" : v;
+    }
+
+    boolean instrumental() {
+        return "1".equals(getSetting("instrumental", "0"));
+    }
+
+    boolean customMode() {
+        return "1".equals(getSetting("custom_mode", "0"));
+    }
+
+    boolean autoPlay() {
+        return !"0".equals(getSetting("auto_play", "1"));
+    }
+
+    boolean highQualityCover() {
+        return "1".equals(getSetting("hq_cover", "0"));
+    }
+
+    String extraStyle() {
+        return getSetting("extra_style", "");
+    }
+
+    int songCount() {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM songs", null)) {
+            if (c.moveToFirst()) return c.getInt(0);
+        }
+        return 0;
+    }
+
+    long totalBytes() {
+        long total = 0;
+        File[] files = songsDir().listFiles();
+        if (files != null) for (File f : files) if (f.isFile()) total += f.length();
+        return total;
+    }
+
+    String songAudioFile(long id) {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT audio FROM songs WHERE id=?", new String[]{String.valueOf(id)})) {
+            if (c.moveToFirst()) return c.getString(0);
+        }
+        return "";
+    }
+
+    String songTitle(long id) {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT title FROM songs WHERE id=?", new String[]{String.valueOf(id)})) {
+            if (c.moveToFirst()) return c.getString(0);
+        }
+        return "song";
+    }
+
     long addSong(String title, String prompt, String audio, String cover, int duration) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();

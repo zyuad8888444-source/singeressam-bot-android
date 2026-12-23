@@ -1,15 +1,21 @@
 package com.mh.singeressambot;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-
-import android.app.Activity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -17,6 +23,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,8 +37,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#0f1115"));
-        getWindow().setNavigationBarColor(Color.parseColor("#0f1115"));
+        getWindow().setStatusBarColor(Color.parseColor("#0b0a14"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0b0a14"));
 
         store = new Store(this);
         mediaDir = store.songsDir();
@@ -48,37 +55,105 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebView v, String url) {
-                if (url == null || !url.startsWith("https://singer.local/")) return super.shouldInterceptRequest(v, url);
-                String name = url.substring("https://singer.local/".length());
-                int q = name.indexOf('?');
-                if (q > 0) name = name.substring(0, q);
-                if (name.contains("/") || name.contains("..")) return errorResponse();
-                File f = new File(mediaDir, name);
-                if (!f.exists() || !f.isFile()) return errorResponse();
-                try {
-                    String mime = name.endsWith(".mp3") || name.endsWith(".m4a") ? "audio/mpeg"
-                            : name.endsWith(".jpg") || name.endsWith(".jpeg") ? "image/jpeg"
-                            : name.endsWith(".png") ? "image/png"
-                            : name.endsWith(".webp") ? "image/webp" : "application/octet-stream";
-                    Map<String, String> headers = new HashMap<>();
-                    headers.put("Accept-Ranges", "bytes");
-                    headers.put("Cache-Control", "public, max-age=86400");
-                    headers.put("Access-Control-Allow-Origin", "*");
-                    return new WebResourceResponse(mime, null, 200, "OK", headers, new FileInputStream(f));
-                } catch (Exception e) {
-                    return errorResponse();
-                }
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                if (req == null || req.getUrl() == null) return super.shouldInterceptRequest(v, req);
+                return serve(req.getUrl().toString(), req.getRequestHeaders());
             }
 
             @Override
-            public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                return !url.startsWith("file://") && !url.startsWith("https://singer.local/");
+            public WebResourceResponse shouldInterceptRequest(WebView v, String url) {
+                return serve(url, null);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (u == null) return true;
+                String s = u.toString();
+                return !s.startsWith("file://") && !s.startsWith("https://singer.local/");
             }
         });
 
         web.addJavascriptInterface(new Bridge(), "App");
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private WebResourceResponse serve(String url, Map<String, String> reqHeaders) {
+        if (url == null || !url.startsWith("https://singer.local/")) return null;
+        String name = url.substring("https://singer.local/".length());
+        int q = name.indexOf('?');
+        if (q > 0) name = name.substring(0, q);
+        if (name.contains("/") || name.contains("..")) return errorResponse();
+        File f = new File(mediaDir, name);
+        if (!f.exists() || !f.isFile()) return errorResponse();
+        try {
+            String mime = name.endsWith(".mp3") || name.endsWith(".m4a") ? "audio/mpeg"
+                    : name.endsWith(".wav") ? "audio/wav"
+                    : name.endsWith(".flac") ? "audio/flac"
+                    : name.endsWith(".jpg") || name.endsWith(".jpeg") ? "image/jpeg"
+                    : name.endsWith(".png") ? "image/png"
+                    : name.endsWith(".webp") ? "image/webp" : "application/octet-stream";
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Accept-Ranges", "bytes");
+            headers.put("Cache-Control", "public, max-age=86400");
+            headers.put("Access-Control-Allow-Origin", "*");
+
+            long size = f.length();
+            String range = reqHeaders == null ? null : reqHeaders.get("Range");
+            if (range != null && range.startsWith("bytes=")) {
+                String spec = range.substring(6);
+                int dash = spec.indexOf('-');
+                if (dash > 0) {
+                    long start;
+                    long end;
+                    try {
+                        start = Long.parseLong(spec.substring(0, dash).trim());
+                        String endPart = spec.substring(dash + 1).trim();
+                        end = endPart.isEmpty() ? size - 1 : Long.parseLong(endPart);
+                    } catch (Exception e) {
+                        start = 0;
+                        end = size - 1;
+                    }
+                    if (start < 0) start = 0;
+                    if (end >= size) end = size - 1;
+                    if (start > end || start >= size) {
+                        headers.put("Content-Range", "bytes */" + size);
+                        return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable",
+                                headers, new ByteArrayInputStream(new byte[0]));
+                    }
+                    int len = (int) (end - start + 1);
+                    headers.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
+                    headers.put("Content-Length", String.valueOf(len));
+                    InputStream in = new FileInputStream(f);
+                    long skip = in.skip(start);
+                    while (skip < start) {
+                        long s2 = in.skip(start - skip);
+                        if (s2 <= 0) break;
+                        skip += s2;
+                    }
+                    ByteArrayOutputStreamLimited bo = new ByteArrayOutputStreamLimited(len);
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while (len > 0 && (n = in.read(buf, 0, Math.min(buf.length, len))) != -1) {
+                        bo.write(buf, 0, n);
+                        len -= n;
+                    }
+                    in.close();
+                    return new WebResourceResponse(mime, null, 206, "Partial Content",
+                            headers, new ByteArrayInputStream(bo.toByteArray()));
+                }
+            }
+            headers.put("Content-Length", String.valueOf(size));
+            return new WebResourceResponse(mime, null, 200, "OK", headers, new FileInputStream(f));
+        } catch (Exception e) {
+            return errorResponse();
+        }
+    }
+
+    private static class ByteArrayOutputStreamLimited extends java.io.ByteArrayOutputStream {
+        ByteArrayOutputStreamLimited(int size) {
+            super(size);
+        }
     }
 
     private WebResourceResponse errorResponse() {
@@ -88,7 +163,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        finish();
+        js("window.onBack && window.onBack()");
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
     }
 
     private void js(String code) {
@@ -101,6 +181,10 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return "\"\"";
         }
+    }
+
+    private Uri fileUri(String name) {
+        return Uri.parse("content://com.mh.singeressambot.files/" + Uri.encode(name));
     }
 
     class Bridge {
@@ -138,23 +222,101 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public int tracksLimit() {
-            return store.tracksLimit();
+        public void finish() {
+            runOnUiThread(MainActivity.this::finish);
         }
 
         @JavascriptInterface
-        public void setTracksLimit(int v) {
-            store.setSetting("tracks_limit", String.valueOf(Math.max(1, Math.min(4, v))));
+        public String settings() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("tracks_limit", store.tracksLimit());
+                o.put("keep_cover", store.keepCover());
+                o.put("poll_ms", store.pollMs());
+                o.put("timeout_sec", store.timeoutSec());
+                o.put("max_attempts", store.maxAttempts());
+                o.put("model", store.model());
+                o.put("instrumental", store.instrumental());
+                o.put("custom_mode", store.customMode());
+                o.put("auto_play", store.autoPlay());
+                o.put("hq_cover", store.highQualityCover());
+                o.put("extra_style", store.extraStyle());
+                o.put("song_count", store.songCount());
+                o.put("total_bytes", store.totalBytes());
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
         }
 
         @JavascriptInterface
-        public boolean keepCover() {
-            return store.keepCover();
+        public void setSetting(String key, String value) {
+            if (key == null) return;
+            store.setSetting(key, value == null ? "" : value);
         }
 
         @JavascriptInterface
-        public void setKeepCover(boolean v) {
-            store.setSetting("keep_cover", v ? "1" : "0");
+        public void shareSong(long id) {
+            String name = store.songAudioFile(id);
+            if (name == null || name.isEmpty() || !new File(mediaDir, name).exists()) {
+                js("window.onToast && window.onToast('الملف غير موجود')");
+                return;
+            }
+            try {
+                Intent it = new Intent(Intent.ACTION_SEND);
+                it.setType("audio/mpeg");
+                it.putExtra(Intent.EXTRA_STREAM, fileUri(name));
+                it.putExtra(Intent.EXTRA_SUBJECT, store.songTitle(id));
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(it, "مشاركة الأغنية"));
+            } catch (Exception e) {
+                js("window.onToast && window.onToast(" + q("تعذرت المشاركة: " + e.getMessage()) + ")");
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadSong(long id) {
+            String name = store.songAudioFile(id);
+            if (name == null || name.isEmpty() || !new File(mediaDir, name).exists()) {
+                js("window.onToast && window.onToast('الملف غير موجود')");
+                return;
+            }
+            File src = new File(mediaDir, name);
+            String outName = Http.sanitize(store.songTitle(id)) + ".mp3";
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, outName);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, "audio/mpeg");
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SingerEssam");
+                    cv.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        try (InputStream in = new FileInputStream(src);
+                             android.os.ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "w");
+                             java.io.FileOutputStream out = new java.io.FileOutputStream(pfd.getFileDescriptor())) {
+                            byte[] buf = new byte[32768];
+                            int n;
+                            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                        }
+                        cv.clear();
+                        cv.put(MediaStore.Downloads.IS_PENDING, 0);
+                        getContentResolver().update(uri, cv, null, null);
+                    }
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SingerEssam");
+                    dir.mkdirs();
+                    try (InputStream in = new FileInputStream(src);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(new File(dir, outName))) {
+                        byte[] buf = new byte[32768];
+                        int n;
+                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                    }
+                }
+                js("window.onToast && window.onToast('تم الحفظ في التنزيلات')");
+            } catch (Exception e) {
+                js("window.onToast && window.onToast(" + q("تعذر الحفظ: " + e.getMessage()) + ")");
+            }
         }
     }
 }
