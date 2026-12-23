@@ -2,8 +2,11 @@ package com.mh.singeressambot;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -30,7 +33,6 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private WebView web;
     private Store store;
-    private Engine engine;
     private File mediaDir;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -42,7 +44,6 @@ public class MainActivity extends Activity {
 
         store = new Store(this);
         mediaDir = store.songsDir();
-        engine = new Engine(store, mediaDir);
 
         web = new WebView(this);
         setContentView(web);
@@ -76,6 +77,72 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "App");
         web.loadUrl("file:///android_asset/index.html");
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private final BroadcastReceiver genReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context ctx, Intent intent) {
+            String action = intent.getAction();
+            String text = intent.getStringExtra("text");
+            int pct = intent.getIntExtra("pct", 0);
+            if (GenerationService.ACT_PROGRESS.equals(action)) {
+                js("window.onProgress && window.onProgress(" + q(intent.getStringExtra("stage"))
+                        + "," + q(text) + "," + pct + ")");
+            } else if (GenerationService.ACT_DONE.equals(action)) {
+                js("window.onDone && window.onDone(" + intent.getStringExtra("songs") + ")");
+            } else if (GenerationService.ACT_ERROR.equals(action)) {
+                js("window.onError && window.onError(" + q(text) + ")");
+            }
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        IntentFilter f = new IntentFilter();
+        f.addAction(GenerationService.ACT_PROGRESS);
+        f.addAction(GenerationService.ACT_DONE);
+        f.addAction(GenerationService.ACT_ERROR);
+        try {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(genReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(genReceiver, f);
+        } catch (Exception ignored) {
+        }
+        js("window.onState && window.onState(" + stateJson() + ")");
+    }
+
+    @Override
+    protected void onPause() {
+        try {
+            unregisterReceiver(genReceiver);
+        } catch (Exception ignored) {
+        }
+        super.onPause();
+    }
+
+    private String stateJson() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("running", GenerationService.running);
+            o.put("stage", GenerationService.lastStage);
+            o.put("text", GenerationService.lastText);
+            o.put("pct", GenerationService.lastPct);
+            o.put("songs", GenerationService.lastSongs);
+            o.put("error", GenerationService.lastError);
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
     }
 
     private WebResourceResponse serve(String url, Map<String, String> reqHeaders) {
@@ -195,15 +262,21 @@ public class MainActivity extends Activity {
                 js("window.onError && window.onError('اكتب وصف أطول للأغنية')");
                 return;
             }
-            new Thread(() -> {
-                try {
-                    JSONArray songs = engine.generate(p, (stage, text, pct) ->
-                            js("window.onProgress && window.onProgress(" + q(stage) + "," + q(text) + "," + pct + ")"));
-                    js("window.onDone && window.onDone(" + songs.toString() + ")");
-                } catch (Exception e) {
-                    js("window.onError && window.onError(" + q(e.getMessage() == null ? "فشل التوليد" : e.getMessage()) + ")");
-                }
-            }, "gen").start();
+            Intent svc = new Intent(MainActivity.this, GenerationService.class);
+            svc.putExtra("prompt", p);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                else startService(svc);
+            } catch (Exception e) {
+                js("window.onError && window.onError(" + q("تعذر تشغيل التوليد: " + e.getMessage()) + ")");
+                return;
+            }
+            js("window.onStarted && window.onStarted()");
+        }
+
+        @JavascriptInterface
+        public String state() {
+            return stateJson();
         }
 
         @JavascriptInterface

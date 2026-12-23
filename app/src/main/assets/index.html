@@ -6,93 +6,121 @@
 <title>Singer Essam</title>
 <style>
 :root{
-  --bg:#0b0a14; --bg2:#141026; --card:#1b1630; --card2:#221b3c;
-  --line:#3a2f5e; --gold:#f5c96b; --gold2:#ffe7a8; --violet:#b983ff;
-  --text:#f5f1ff; --muted:#a69bc4; --ok:#5be0a0; --danger:#ff8080;
+  --bg:#0a0813; --bg2:#130f24; --card:#1a1430; --card2:#241b40;
+  --line:#3c2f63; --gold:#f5c96b; --gold2:#ffe9b3; --violet:#b983ff;
+  --text:#f6f2ff; --muted:#a79cc6; --ok:#5be0a0; --danger:#ff7f8a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
-body{background:radial-gradient(circle at 20% 0%,#2a1b48 0%,transparent 50%),
-  radial-gradient(circle at 90% 10%,#3a2440 0%,transparent 45%),var(--bg);
+body{background:radial-gradient(circle at 15% -5%,#35215c 0%,transparent 48%),
+  radial-gradient(circle at 95% 8%,#3d2345 0%,transparent 42%),var(--bg);
   display:flex;flex-direction:column;overflow:hidden}
-header{padding:16px 18px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
-.logo{width:44px;height:44px;border-radius:14px;flex:none;
-  background:linear-gradient(145deg,#f5c96b,#b983ff);display:grid;place-items:center;
-  font-size:24px;color:#1a1030;box-shadow:0 4px 20px #b983ff55}
-.brand h1{margin:0;font-size:18px;letter-spacing:.2px;
+header{padding:14px 16px 10px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);flex:none}
+.logo{width:42px;height:42px;border-radius:13px;flex:none;
+  background:linear-gradient(145deg,#ffe9b3,#f5c96b 45%,#b983ff);display:grid;place-items:center;
+  font-size:23px;color:#1a1030;box-shadow:0 4px 22px #b983ff66}
+.brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.3px;
   background:linear-gradient(90deg,var(--gold2),var(--violet));-webkit-background-clip:text;color:transparent}
-.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
-main{flex:1;overflow-y:auto;padding:16px 16px 26px}
-nav{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:#100d1c}
+.brand p{margin:2px 0 0;font-size:10.5px;color:var(--muted)}
+main{flex:1;overflow-y:auto;padding:14px 14px 20px;scroll-behavior:smooth}
+nav{display:flex;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:#0f0b1c;flex:none}
 nav button{flex:1;padding:11px 6px;border:0;border-radius:12px;background:transparent;
-  color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
-nav button.on{background:linear-gradient(135deg,#f5c96b28,#b983ff28);color:var(--gold2);
-  box-shadow:inset 0 0 0 1px #f5c96b55}
-.page{display:none;animation:fade .2s}
+  color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+nav button.on{background:linear-gradient(135deg,#f5c96b2a,#b983ff2a);color:var(--gold2);
+  box-shadow:inset 0 0 0 1px #f5c96b66}
+.page{display:none;animation:fade .18s}
 .page.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);
-  border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px #0004}
-.hero{font-size:17px;font-weight:700;color:var(--gold2);margin:2px 0 6px}
-.sub{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.6}
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,var(--card2) 0%,var(--card) 55%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;
+  box-shadow:0 12px 34px #0006,inset 0 1px 0 #ffffff10}
+.hero{font-size:18px;font-weight:800;color:var(--gold2);margin:2px 0 5px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.65}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:700}
 textarea,input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);
-  background:#120e22;color:var(--text);font-size:14px;outline:none;font-family:inherit}
-textarea{min-height:100px;resize:vertical;line-height:1.6}
-textarea:focus,input:focus,select:focus{border-color:var(--gold)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#1a1430;
-  color:var(--muted);font-size:11.5px;cursor:pointer;transition:.2s}
-.chip:hover,.chip:active{border-color:var(--gold);color:var(--gold2)}
-.btn{border:0;border-radius:13px;padding:13px 16px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:.2s}
-.btn.primary{background:linear-gradient(135deg,var(--gold),#e39a5a 45%,var(--violet));color:#160e28;
-  box-shadow:0 6px 24px #b983ff44}
+  background:#100c1e;color:var(--text);font-size:14px;outline:none;font-family:inherit}
+textarea{min-height:104px;resize:vertical;line-height:1.65}
+textarea:focus,input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #f5c96b22}
+.tplHead{display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#140f26;
+  color:var(--gold2);font-size:12.5px;font-weight:700;cursor:pointer;margin:10px 0 0}
+.tplHead .arrow{transition:.2s;font-size:11px}
+.tplHead.open .arrow{transform:rotate(180deg)}
+#chipsWrap{display:none;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+#chipsWrap.open{display:flex}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#1c1534;
+  color:var(--muted);font-size:11.5px;cursor:pointer;transition:.15s}
+.chip:active,.chip:hover{border-color:var(--gold);color:var(--gold2);background:#2a2048}
+.btn{border:0;border-radius:13px;padding:13px 16px;font-size:14px;font-weight:800;cursor:pointer;width:100%;transition:.15s}
+.btn.primary{background:linear-gradient(135deg,#ffe9b3,#f5c96b 42%,#c78bff);color:#150d28;
+  box-shadow:0 7px 26px #b983ff55}
 .btn.primary:active{transform:scale(.98)}
-.btn.ghost{background:#1a1430;color:var(--muted);border:1px solid var(--line)}
-.btn.danger{background:#3a1722;color:var(--danger);border:1px solid #6a2838}
-.btn.small{width:auto;padding:8px 12px;font-size:11.5px;border-radius:10px}
+.btn.primary:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:#1c1534;color:var(--gold2);border:1px solid var(--line)}
+.btn.danger{background:#3b1724;color:var(--danger);border:1px solid #6d2839}
+.btn.small{width:auto;padding:8px 11px;font-size:11.5px;border-radius:10px}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
-#jobBox{display:none;margin-top:14px;padding:14px;border-radius:14px;background:#120e22;border:1px solid var(--line)}
+#jobBox{display:none;margin-top:14px;padding:14px;border-radius:14px;background:#100c1e;border:1px solid var(--gold)}
 #jobBox.show{display:block}
-#jobText{font-size:12.5px;color:var(--gold2);margin-bottom:9px}
-.bar{height:7px;background:#2a2145;border-radius:99px;overflow:hidden}
-#jobBar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--violet));transition:width .35s}
-.empty{text-align:center;padding:46px 16px;color:var(--muted);font-size:13px;line-height:1.8}
+#jobText{font-size:12.5px;color:var(--gold2);margin-bottom:9px;font-weight:600}
+.bar{height:7px;background:#2b2149;border-radius:99px;overflow:hidden}
+#jobBar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--violet));transition:width .3s}
+.empty{text-align:center;padding:42px 16px;color:var(--muted);font-size:13px;line-height:1.8}
 .empty .big{font-size:40px;margin-bottom:8px}
-.song{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);
-  border-radius:16px;padding:12px;margin-bottom:12px}
-.songHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.cover{width:54px;height:54px;border-radius:12px;flex:none;object-fit:cover;background:#241b3f;
-  display:grid;place-items:center;font-size:24px;overflow:hidden}
+.song{background:linear-gradient(160deg,var(--card2),var(--bg2));border:1px solid var(--line);
+  border-radius:16px;padding:12px;margin-bottom:12px;transition:.2s}
+.song.active{border-color:var(--gold);box-shadow:0 0 0 1px #f5c96b55,0 8px 24px #b983ff33}
+.songHead{display:flex;gap:12px;align-items:center}
+.cover{width:56px;height:56px;border-radius:12px;flex:none;object-fit:cover;background:#241b3f;
+  display:grid;place-items:center;font-size:24px;overflow:hidden;border:1px solid #ffffff12}
 .cover img{width:100%;height:100%;object-fit:cover}
-.songTitle{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.4}
+.songInfo{flex:1;min-width:0}
+.songTitle{font-size:13.5px;font-weight:800;color:var(--text);line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .songPrompt{font-size:11px;color:var(--muted);margin-top:4px;overflow:hidden;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190deg)}
-.songActions{display:flex;gap:8px;margin-top:9px}
-.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:11px 0;border-bottom:1px solid #ffffff10}
-.setRow:last-child{border-bottom:0}
-.setInfo{flex:1}
-.setInfo b{display:block;font-size:13px;color:var(--text)}
-.setInfo small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
-.setCtrl{flex:none;min-width:96px}
-.setCtrl select,.setCtrl input{padding:8px 10px;font-size:12px;width:100%}
-.switch{width:46px;height:26px;border-radius:99px;background:#332a52;border:0;position:relative;cursor:pointer;transition:.2s}
-.switch::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
-  background:#a69bc4;transition:.2s}
-.switch.on{background:linear-gradient(90deg,var(--gold),var(--violet))}
-.switch.on::after{right:23px;background:#160e28}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:#241b3f;border:1px solid var(--gold);color:var(--gold2);padding:10px 18px;
-  border-radius:99px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.stats{display:flex;gap:10px;margin:6px 0 14px}
-.stats div{flex:1;background:#120e22;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.playBtn{width:44px;height:44px;border-radius:50%;flex:none;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#ffe9b3,#f5c96b 55%,#b983ff);color:#150d28;font-size:17px;
+  display:grid;place-items:center;box-shadow:0 4px 16px #b983ff55}
+.songActions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stats{display:flex;gap:10px;margin:4px 0 14px}
+.stats div{flex:1;background:#120e22;border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center}
 .stats b{display:block;font-size:17px;color:var(--gold2)}
 .stats span{font-size:10.5px;color:var(--muted)}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff10}
+.setRow:last-child{border-bottom:0}
+.setInfo{flex:1}.setInfo b{display:block;font-size:13px;color:var(--text)}
+.setInfo small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.setCtrl{flex:none;min-width:98px}
+.setCtrl select,.setCtrl input{padding:8px 10px;font-size:12px;width:100%}
+.switch{width:46px;height:26px;border-radius:99px;background:#332a52;border:0;position:relative;cursor:pointer;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#a69bc4;transition:.2s}
+.switch.on{background:linear-gradient(90deg,var(--gold),var(--violet))}
+.switch.on::after{right:23px;background:#160e28}
+#player{display:none;flex:none;padding:10px 14px 11px;background:linear-gradient(180deg,#1d1535,#120d22);
+  border-top:1px solid var(--gold);box-shadow:0 -8px 28px #0006}
+#player.show{display:block}
+#pTop{display:flex;align-items:center;gap:10px}
+#pCover{width:40px;height:40px;border-radius:9px;flex:none;background:#2a2048;display:grid;place-items:center;
+  font-size:18px;overflow:hidden;border:1px solid #ffffff15}
+#pCover img{width:100%;height:100%;object-fit:cover}
+#pMeta{flex:1;min-width:0}
+#pTitle{font-size:12.5px;font-weight:800;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pSub{font-size:10px;color:var(--muted);margin-top:2px}
+.pCtrl{display:flex;align-items:center;gap:6px;flex:none}
+.pBtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#221a3c;
+  color:var(--gold2);font-size:13px;cursor:pointer;display:grid;place-items:center}
+.pBtn.main{width:40px;height:40px;border:0;background:linear-gradient(135deg,#ffe9b3,#f5c96b 55%,#b983ff);
+  color:#150d28;font-size:16px;box-shadow:0 3px 14px #b983ff55}
+#pSeekRow{display:flex;align-items:center;gap:8px;margin-top:9px}
+#pSeek{flex:1;height:5px;accent-color:var(--gold);cursor:pointer}
+#pTime{font-size:10px;color:var(--muted);min-width:74px;text-align:left;font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#271c45;border:1px solid var(--gold);color:var(--gold2);padding:10px 18px;
+  border-radius:99px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -100,7 +128,7 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
   <div class="logo">♪</div>
   <div class="brand">
     <h1>Singer Essam</h1>
-    <p>مولّد أغاني سريع — بدون نقاط</p>
+    <p>مولّد أغاني احترافي — يعمل حتى في الخلفية</p>
   </div>
 </header>
 
@@ -108,12 +136,15 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
 <section id="p-create" class="page on">
   <div class="card">
     <div class="hero">أنشئ أغنيتك ✨</div>
-    <p class="sub">اكتب وصف الأغنية أو اختر قالبًا جاهزًا، واضغط توليد. تُحفظ الأغاني تلقائيًا في مكتبتك وتُشغَّل داخل التطبيق.</p>
+    <p class="sub">اكتب الوصف أو اختر قالبًا واضغط توليد. يبقى التوليد شغّالًا مع إشعار حتى لو خرجت من التطبيق، وتُحفظ النتيجة تلقائيًا في مكتبتك.</p>
     <label for="prompt">وصف الأغنية</label>
     <textarea id="prompt" placeholder="مثال: أغنية عاطفية بصوت رجالي، إيقاع هادئ، كلمات عن الشوق..."></textarea>
-    <div class="chips" id="chips"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn ghost small" onclick="document.getElementById('prompt').value=''">مسح</button>
+    <button class="tplHead" id="tplHead" onclick="toggleTpl()">
+      <span>القوالب الجاهزة</span><span class="arrow">▼</span>
+    </button>
+    <div id="chipsWrap"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="document.getElementById('prompt').value=''">مسح</button>
       <button class="btn primary" id="go" onclick="start()">✨ توليد الأغنية</button>
     </div>
     <div id="jobBox">
@@ -134,7 +165,7 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
 <section id="p-settings" class="page">
   <div class="card">
     <div class="hero">الإعدادات ⚙️</div>
-    <p class="sub">10 ميزات للتحكم الكامل في التوليد والأداء والمكتبة.</p>
+    <p class="sub">10 ميزات للتحكم الكامل بالتوليد والأداء والمكتبة.</p>
 
     <div class="setRow"><div class="setInfo"><b>عدد المقاطع</b><small>كم مقطع يُحفظ لكل توليد (1–4)</small></div>
       <div class="setCtrl"><select id="s_tracks" onchange="set('tracks_limit',this.value)">
@@ -176,7 +207,7 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
     <div class="setRow"><div class="setInfo"><b>غلاف عالي الدقة</b><small>أولوية لصور الغلاف الأكبر حجمًا</small></div>
       <button class="switch" id="s_hq" onclick="tog('hq_cover',this)"></button></div>
 
-    <div class="setRow"><div class="setInfo"><b>تشغيل تلقائي</b><small>تشغيل أول مقطع فور انتهاء التوليد</small></div>
+    <div class="setRow"><div class="setInfo"><b>التشغيل التلقائي</b><small>تشغيل أول مقطع فور انتهاء التوليد</small></div>
       <button class="switch" id="s_auto" onclick="tog('auto_play',this)"></button></div>
 
     <label for="s_style">نمط إضافي يُضاف لكل وصف</label>
@@ -190,6 +221,25 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
 </section>
 </main>
 
+<div id="player">
+  <div id="pTop">
+    <div id="pCover">♪</div>
+    <div id="pMeta">
+      <div id="pTitle">لا يوجد تشغيل</div>
+      <div id="pSub">اختر أغنية من مكتبتي</div>
+    </div>
+    <div class="pCtrl">
+      <button class="pBtn" onclick="prevTrack()">⏮</button>
+      <button class="pBtn main" id="pPlay" onclick="togglePlay()">▶</button>
+      <button class="pBtn" onclick="nextTrack()">⏭</button>
+    </div>
+  </div>
+  <div id="pSeekRow">
+    <input type="range" id="pSeek" min="0" max="1000" value="0" oninput="seek(this.value)">
+    <span id="pTime">0:00 / 0:00</span>
+  </div>
+</div>
+
 <nav>
   <button id="n-create" class="on" onclick="tab('create')">إنشاء</button>
   <button id="n-library" onclick="tab('library')">مكتبتي</button>
@@ -198,7 +248,7 @@ audio{width:100%;height:40px;border-radius:10px;filter:invert(.9) hue-rotate(190
 <div id="toast"></div>
 
 <script>
-var CFG={};
+var CFG={}, SONGS=[], audio=new Audio(), idx=-1, busy=false;
 var TEMPLATES=[
   "أغنية عاطفية بصوت رجالي، إيقاع هادئ، كلمات عن الشوق والغياب",
   "أغنية حماسية بصوت رجالي، بيت بسرعة متوسطة، لحن قوي",
@@ -208,31 +258,32 @@ var TEMPLATES=[
   "أغنية وطنية ملحمية بصوت رجالي، كورال مهيب، إيقاع بطيء"
 ];
 var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');
-  clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('show')},2200)}
+  clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('show')},2300)}
 function tab(n){
   ['create','library','settings'].forEach(function(k){
-    $('p-'+k).classList.toggle('on',k===n);
-    $('n-'+k).classList.toggle('on',k===n);
+    $('p-'+k).classList.toggle('on',k===n);$('n-'+k).classList.toggle('on',k===n);
   });
   if(n==='library')loadLibrary();
   if(n==='settings')loadSettings();
 }
-function q(s){return JSON.stringify(String(s==null?'':s))}
+function toggleTpl(){
+  var open=$('chipsWrap').classList.toggle('open');
+  $('tplHead').classList.toggle('open',open);
+}
 (function(){
-  var c=$('chips');
+  var c=$('chipsWrap');
   TEMPLATES.forEach(function(t){
     var b=document.createElement('button');b.className='chip';b.textContent=t;
-    b.onclick=function(){$('prompt').value=t};c.appendChild(b);
+    b.onclick=function(){$('prompt').value=t;toast('تم اختيار القالب')};c.appendChild(b);
   });
 })();
 function set(k,v){try{App.setSetting(k,String(v))}catch(e){}CFG[k]=v;
   if(k==='tracks_limit')toast('تم الحفظ')}
-function tog(k,el){
-  var next=!el.classList.contains('on');
-  el.classList.toggle('on',next);set(k,next?'1':'0');
-  toast(next?'مفعّل':'معطّل');
-}
+function tog(k,el){var next=!el.classList.contains('on');el.classList.toggle('on',next);
+  set(k,next?'1':'0');toast(next?'مفعّل':'معطّل')}
 function loadSettings(){
   try{
     CFG=JSON.parse(App.settings()||'{}');
@@ -250,66 +301,112 @@ function loadSettings(){
     $('stSize').textContent=((CFG.total_bytes||0)/1048576).toFixed(1)+' MB';
   }catch(e){}
 }
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
-  .replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function loadLibrary(){
   try{
-    var arr=JSON.parse(App.songs()||'[]');
-    $('stCount').textContent=arr.length;
+    SONGS=JSON.parse(App.songs()||'[]');
+    $('stCount').textContent=SONGS.length;
     var box=$('list');
-    if(!arr.length){box.innerHTML='<div class="empty"><div class="big">🎵</div>مكتبتك فارغة<br>أنشئ أول أغنية من تبويب إنشاء</div>';return}
+    if(!SONGS.length){box.innerHTML='<div class="empty"><div class="big">🎵</div>مكتبتك فارغة<br>أنشئ أول أغنية من تبويب إنشاء</div>';return}
     var html='';
-    arr.forEach(function(s){
+    SONGS.forEach(function(s,i){
       var cover=s.cover?'<img src="'+esc(s.cover)+'" alt="">':'♪';
-      html+='<div class="song"><div class="songHead"><div class="cover">'+cover+'</div>'+
-        '<div style="flex:1;min-width:0"><div class="songTitle">'+esc(s.title)+'</div>'+
-        '<div class="songPrompt">'+esc(s.prompt)+'</div></div></div>'+
-        '<audio controls preload="metadata" src="'+esc(s.audio)+'"></audio>'+
+      html+='<div class="song" id="song-'+s.id+'"><div class="songHead">'+
+        '<div class="cover">'+cover+'</div><div class="songInfo">'+
+        '<div class="songTitle">'+esc(s.title)+'</div>'+
+        '<div class="songPrompt">'+esc(s.prompt)+'</div></div>'+
+        '<button class="playBtn" onclick="playIndex('+i+')">'+(idx===i&&!audio.paused?'⏸':'▶')+'</button></div>'+
         '<div class="songActions">'+
         '<button class="btn ghost small" onclick="App.downloadSong('+s.id+')">تنزيل</button>'+
         '<button class="btn ghost small" onclick="App.shareSong('+s.id+')">مشاركة</button>'+
         '<button class="btn danger small" onclick="del('+s.id+')">حذف</button></div></div>';
     });
     box.innerHTML=html;
+    refreshActive();
   }catch(e){box.innerHTML='<div class="empty">تعذر تحميل المكتبة</div>'}
 }
-function del(id){if(App.deleteSong(id)){toast('تم الحذف');loadLibrary()}}
-function clearAll(){if(confirm('مسح كل الأغاني؟')){App.clearSongs();toast('تم المسح');loadLibrary();loadSettings()}}
+function fmt(t){if(!isFinite(t)||t<0)return '0:00';var m=Math.floor(t/60),s=Math.floor(t%60);
+  return m+':'+(s<10?'0':'')+s}
+function refreshActive(){
+  for(var i=0;i<SONGS.length;i++){
+    var el=$('song-'+SONGS[i].id);
+    if(!el)continue;
+    el.classList.toggle('active',i===idx);
+    var pb=el.querySelector('.playBtn');
+    if(pb)pb.textContent=(i===idx&&!audio.paused)?'⏸':'▶';
+  }
+}
+function playIndex(i){
+  if(i<0||i>=SONGS.length)return;
+  idx=i;var s=SONGS[i];
+  audio.src=s.audio;audio.play().catch(function(){});
+  $('player').classList.add('show');
+  $('pTitle').textContent=s.title;
+  $('pSub').textContent=s.prompt||'Singer Essam';
+  $('pCover').innerHTML=s.cover?'<img src="'+esc(s.cover)+'" alt="">':'♪';
+  $('pPlay').textContent='⏸';
+  refreshActive();loadLibrary();
+}
+function togglePlay(){
+  if(idx<0){if(SONGS.length)playIndex(0);return}
+  if(audio.paused){audio.play().catch(function(){});$('pPlay').textContent='⏸'}
+  else{audio.pause();$('pPlay').textContent='▶'}
+  refreshActive();
+}
+function nextTrack(){if(!SONGS.length)return;playIndex((idx+1)%SONGS.length)}
+function prevTrack(){if(!SONGS.length)return;playIndex((idx-1+SONGS.length)%SONGS.length)}
+function seek(v){if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*(v/1000)}
+audio.addEventListener('timeupdate',function(){
+  var d=audio.duration||0,c=audio.currentTime||0;
+  $('pSeek').value=d>0?Math.round(c/d*1000):0;
+  $('pTime').textContent=fmt(c)+' / '+fmt(d);
+});
+audio.addEventListener('ended',nextTrack);
+audio.addEventListener('play',function(){$('pPlay').textContent='⏸';refreshActive()});
+audio.addEventListener('pause',function(){$('pPlay').textContent='▶';refreshActive()});
+function del(id){if(App.deleteSong(id)){
+  if(idx>=0&&SONGS[idx]&&SONGS[idx].id===id){audio.pause();idx=-1;$('player').classList.remove('show')}
+  toast('تم الحذف');loadLibrary();loadSettings()}}
+function clearAll(){if(confirm('مسح كل الأغاني؟')){audio.pause();idx=-1;
+  $('player').classList.remove('show');App.clearSongs();toast('تم المسح');loadLibrary();loadSettings()}}
+function showJob(text,pct){$('jobBox').classList.add('show');
+  $('jobText').textContent=text||'جاري العمل...';
+  $('jobBar').style.width=Math.max(4,Math.min(100,pct||4))+'%'}
+function lockBusy(on){busy=on;$('go').disabled=on;$('go').textContent=on?'جاري التوليد...':'✨ توليد الأغنية'}
 function start(){
+  if(busy){toast('التوليد يعمل بالفعل');return}
   var p=$('prompt').value.trim();
   if(p.length<3){toast('اكتب وصف أطول');return}
-  $('go').disabled=true;$('go').textContent='جاري التوليد...';
-  $('jobBox').classList.add('show');$('jobBar').style.width='4%';$('jobText').textContent='بدء التوليد...';
+  lockBusy(true);showJob('بدء التوليد (يعمل حتى في الخلفية)...',5);
+  try{App.generate(p)}catch(e){lockBusy(false);toast('تعذر بدء التوليد')}
 }
-window.onProgress=function(stage,text,pct){
-  $('jobText').textContent=text||'جاري العمل...';
-  $('jobBar').style.width=Math.max(4,Math.min(100,pct||4))+'%';
-};
+window.onStarted=function(){lockBusy(true);showJob('التوليد يعمل مع إشعار مستمر...',6)};
+window.onProgress=function(stage,text,pct){lockBusy(true);showJob(text,pct)};
 window.onDone=function(json){
-  $('go').disabled=false;$('go').textContent='✨ توليد الأغنية';
-  $('jobBar').style.width='100%';
+  lockBusy(false);$('jobBar').style.width='100%';
   var arr=[];try{arr=JSON.parse(json||'[]')}catch(e){}
   $('jobText').textContent='اكتمل التوليد ('+arr.length+' مقطع)';
   toast('تم حفظ '+arr.length+' أغنية في مكتبتك');
-  var auto=!!CFG.auto_play;
+  loadSettings();
   setTimeout(function(){
     tab('library');
-    if(auto&&arr.length){
-      var a=document.querySelector('#list audio');
-      if(a)a.play().catch(function(){});
-    }
-  },600);
+    if(arr.length&&!!CFG.auto_play)playIndex(0);
+  },500);
 };
-window.onError=function(msg){
-  $('go').disabled=false;$('go').textContent='✨ توليد الأغنية';
-  $('jobBox').classList.remove('show');toast(msg||'فشل التوليد');
-};
+window.onError=function(msg){lockBusy(false);$('jobBox').classList.remove('show');toast(msg||'فشل التوليد')};
 window.onToast=function(t){toast(t)};
-window.onBack=function(){
-  if(document.querySelector('.page.on')&&document.querySelector('.page.on').id!=='p-create')tab('create');
-  else finishApp();
+window.onState=function(s){
+  try{
+    var o=JSON.parse(s||'{}');
+    if(o.running){lockBusy(true);showJob(o.text||'التوليد مستمر في الخلفية...',o.pct||8)}
+    else if(o.stage==='done'&&o.songs){window.onDone(o.songs)}
+    else if(o.stage==='error'&&o.error){lockBusy(false);$('jobBox').classList.remove('show')}
+  }catch(e){}
 };
-function finishApp(){try{App.finish()}catch(e){history.back()}}
+window.onBack=function(){
+  var cur=document.querySelector('.page.on');
+  if(cur&&cur.id!=='p-create')tab('create');
+  else try{App.finish()}catch(e){history.back()}
+};
 loadSettings();
 </script>
 </body>
