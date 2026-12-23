@@ -1,13 +1,3 @@
 <resources>
-    <string name="app_name">Singer Essam Bot</string>
-    <string name="status_stopped">الحالة: متوقف</string>
-    <string name="status_running">الحالة: يعمل ✅</string>
-    <string name="status_starting">الحالة: يبدأ...</string>
-    <string name="btn_start">تشغيل البوت</string>
-    <string name="btn_stop">إيقاف البوت</string>
-    <string name="btn_save">حفظ الإعدادات</string>
-    <string name="hint_token">توكن بوت تيليجرام</string>
-    <string name="hint_admin">آيدي الأدمن</string>
-    <string name="hint_support">يوزر الدعم (بدون @)</string>
-    <string name="note">التطبيق يشغّل نفس ملف SingerEssamBot.py داخل الهاتف. أبقِ التطبيق مستثنى من توفير البطارية ليظل يعمل.</string>
+    <string name="app_name">Singer Essam</string>
 </resources>

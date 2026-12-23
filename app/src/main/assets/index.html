@@ -5,295 +5,213 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>Singer Essam</title>
 <style>
-:root{--bg:#0f1115;--card:#181c23;--card2:#1f2530;--line:#2a3140;--text:#f3f5f8;--muted:#a7b0c0;--pri:#7c9cff;--pri2:#5f84ff;--ok:#45c27a;--danger:#ef6a6a;--gold:#f2c76e}
+:root{--bg:#0f1115;--card:#181c23;--card2:#1f2530;--line:#2a3140;--text:#f3f5f8;--muted:#a7b0c0;--pri:#7c9cff;--pri2:#5f84ff;--ok:#45c27a;--danger:#ef6a6a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:linear-gradient(180deg,#10131a,#0d0f14);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans Arabic",Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:860px;margin:0 auto;padding:14px 14px 90px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7c9cff,#b58cff);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 24px rgba(124,156,255,.25)}
-h1{margin:0;font-size:22px} .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.pill{background:#1a2030;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.hero{background:linear-gradient(135deg,#1a2140,#18202b 60%);border:1px solid #31406a;border-radius:22px;padding:16px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px;text-align:center}
-.stat .v{font-size:20px;font-weight:800;color:#fff}.stat .k{font-size:12px;color:var(--muted);margin-top:4px}
-.btn{appearance:none;border:0;border-radius:14px;padding:13px 14px;font-weight:700;font-size:15px;color:white;background:var(--pri2);width:100%;cursor:pointer}
-.btn:active{transform:scale(.99)} .btn.secondary{background:#263043;color:var(--text);border:1px solid var(--line)}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+body{margin:0;background:linear-gradient(180deg,#10131a,#0d0f14);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 96px}
+.top{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#7c9cff,#b58cff);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px rgba(124,156,255,.25)}
+h1{margin:0;font-size:22px} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.hero{background:linear-gradient(135deg,#1a2140,#18202b 60%);border:1px solid #31406a;border-radius:24px;padding:18px;margin-bottom:14px}
+.title{font-size:18px;font-weight:800;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.btn{appearance:none;border:0;border-radius:15px;padding:14px 16px;font-weight:800;font-size:15px;color:#fff;background:var(--pri2);width:100%;cursor:pointer}
+.btn:active{transform:scale(.99)} .btn:disabled{opacity:.6}
+.btn.secondary{background:#263043;color:var(--text);border:1px solid var(--line)}
 .btn.ok{background:#2f9b63}.btn.danger{background:#b94d4d}
 .row{display:flex;gap:10px}.row>*{flex:1}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
-input,textarea,select{width:100%;background:#12161d;color:var(--text);border:1px solid #323b4d;border-radius:14px;padding:13px 12px;font-size:15px;outline:none}
-textarea{min-height:130px;resize:vertical;line-height:1.6}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 7px;font-weight:700}
+input,textarea{width:100%;background:#12161d;color:var(--text);border:1px solid #323b4d;border-radius:15px;padding:13px 13px;font-size:15px;outline:none}
+textarea{min-height:130px;resize:vertical;line-height:1.7}
 input:focus,textarea:focus{border-color:#6e8fff;box-shadow:0 0 0 3px rgba(124,156,255,.12)}
-.muted{color:var(--muted)} .small{font-size:12px}
-.title{font-size:18px;font-weight:800;margin:0 0 8px}
-.section{margin-top:14px}
-.list{display:flex;flex-direction:column;gap:10px}
-.song{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-.cover{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#39476d,#232a39);display:grid;place-items:center;font-size:24px;flex:0 0 auto;overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover}
-.song .meta{flex:1;min-width:0}.song .name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.song .desc{color:var(--muted);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.iconbtn{background:#24304a;border:1px solid #34405c;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700}
-.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-top:1px solid #232938;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:20}
-.nav button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px 6px;border-radius:14px;font-weight:700;font-size:13px}
-.nav button.active{background:#1f2940;color:#fff}
 .page{display:none}.page.active{display:block}
-.notice{padding:12px 14px;border-radius:14px;margin:10px 0;border:1px solid var(--line);background:#172033;color:#dce7ff}
+.section{margin-top:14px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:inline-block;padding:7px 12px;border-radius:999px;background:#20283a;color:#cfd8ea;font-size:12px;border:1px solid #313b52}
+.templates{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tpl{background:#20283a;border:1px solid #313b52;color:#dbe4f7;border-radius:999px;padding:8px 13px;font-size:12px;cursor:pointer}
+.tpl:active{background:#2f3c5c}
+.notice{padding:12px 14px;border-radius:14px;margin:10px 0;border:1px solid var(--line);background:#172033;color:#dce7ff;font-size:13px;line-height:1.6}
 .notice.err{background:#2a171a;border-color:#5a2a30;color:#ffd8d8}
 .notice.ok{background:#15261d;border-color:#2a5a3f;color:#d8ffe9}
 .progress{height:10px;background:#202634;border-radius:999px;overflow:hidden;border:1px solid #2d3547;margin-top:10px}
-.progress>span{display:block;height:100%;width:30%;background:linear-gradient(90deg,#6e8fff,#9b7dff);border-radius:999px;transition:width .3s}
+.progress>span{display:block;height:100%;width:15%;background:linear-gradient(90deg,#6e8fff,#9b7dff);border-radius:999px;transition:width .4s}
 .hidden{display:none !important}
-.chip{display:inline-block;padding:6px 10px;border-radius:999px;background:#20283a;color:#cfd8ea;font-size:12px;border:1px solid #313b52}
+.list{display:flex;flex-direction:column;gap:11px}
+.song{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.cover{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,#39476d,#232a39);display:grid;place-items:center;font-size:24px;flex:0 0 auto;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.song .meta{flex:1;min-width:0}.song .name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .desc{color:var(--muted);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+audio{width:100%;margin-top:8px;height:38px}
+.iconbtn{background:#24304a;border:1px solid #34405c;color:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.del{background:#3a2226;border:1px solid #5c3036;color:#ffb4b4;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,17,21,.94);backdrop-filter:blur(10px);border-top:1px solid #232938;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:20}
+.nav button{flex:1;background:transparent;border:0;color:var(--muted);padding:11px 6px;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer}
+.nav button.active{background:#1f2940;color:#fff}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.setRow:last-child{border-bottom:0}
 hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
-audio{width:100%;margin-top:10px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.empty .em{font-size:40px;display:block;margin-bottom:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><div class="logo">🎵</div><div><h1>Singer Essam</h1><div class="sub">تطبيق إنشاء الأغاني — كل الميزات داخل التطبيق</div></div></div>
-    <div class="pill" id="pillPoints">💎 ...</div>
+    <div class="logo">🎵</div>
+    <div><h1>Singer Essam</h1><div class="sub">مولّد الأغاني — سريع وبسيط</div></div>
   </div>
-
   <div id="msg"></div>
 
-  <section class="page active" id="page-home">
+  <!-- CREATE -->
+  <section class="page active" id="page-create">
     <div class="hero">
-      <div class="topline"><div><div class="title" id="hello">أهلًا 👋</div><div class="muted" id="hello2">حوّل فكرتك إلى أغنية.</div></div><span class="chip" id="priceChip">🎧 ...</span></div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="stPoints">0</div><div class="k">النقاط</div></div>
-        <div class="stat"><div class="v" id="stSongs">0</div><div class="k">أغانيي</div></div>
-        <div class="stat"><div class="v" id="stInv">0</div><div class="k">الدعوات</div></div>
-      </div>
+      <div class="title">🎵 أنشئ أغنيتك</div>
+      <div class="muted">اكتب فكرتك واختر القالب، ثم اضغط توليد. تُحفظ الأغنية تلقائيًا في مكتبتك.</div>
     </div>
-    <div class="grid">
-      <button class="btn" onclick="go('create')">🎵 إنشاء أغنية</button>
-      <button class="btn secondary" onclick="go('library')">🎼 مكتبتي</button>
-      <button class="btn secondary" onclick="go('transfer')">💸 تحويل نقاط</button>
-      <button class="btn secondary" onclick="go('account')">📊 حسابي</button>
-    </div>
-    <div class="section card">
-      <div class="title">كيف يعمل؟</div>
-      <div class="muted">اكتب وصف الأغنية (النوع/الإحساس/الصوت) واضغط توليد. الأغنية تُحفظ داخل التطبيق في مكتبتي ويمكنك تشغيلها وتحميلها محليًا.</div>
-    </div>
-  </section>
-
-  <section class="page" id="page-create">
     <div class="card">
-      <div class="title">🎵 إنشاء أغنية جديدة</div>
-      <div class="muted">الوصف مهم: اذكر النوع، الإحساس، الآلات، وطبيعة الصوت.</div>
       <label>وصف الأغنية</label>
-      <textarea id="prompt" placeholder="مثال: أغنية عربية حماسية، إيقاع قوي، طبول وسنث، صوت رجالي، موضوع الفخر والأمل"></textarea>
-      <div class="row" style="margin-top:12px">
-        <button class="btn secondary" onclick="go('home')">رجوع</button>
-        <button class="btn" id="createBtn" onclick="createSong()">توليد الآن</button>
+      <textarea id="prompt" placeholder="مثال: أغنية عربية حماسية، إيقاع قوي، طبول وسنث، صوت رجالي، موضوع الأمل والفخر"></textarea>
+      <div class="templates" id="tpls"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn secondary" id="clearBtn" onclick="document.getElementById('prompt').value=''">مسح</button>
+        <button class="btn" id="genBtn" onclick="generate()">✨ توليد الأغنية</button>
       </div>
-      <div id="jobBox" class="hidden" style="margin-top:14px">
-        <div class="notice" id="jobStatus">جاري العمل...</div>
-        <div class="progress"><span id="jobBar" style="width:20%"></span></div>
+      <div id="jobBox" class="hidden" style="margin-top:16px">
+        <div class="notice" id="jobStatus">جاري التحضير...</div>
+        <div class="progress"><span id="jobBar" style="width:15%"></span></div>
       </div>
     </div>
   </section>
 
+  <!-- LIBRARY -->
   <section class="page" id="page-library">
-    <div class="topline section" style="margin-top:0"><div class="title" style="margin:0">🎼 مكتبتي</div><button class="iconbtn" onclick="loadLibrary()">تحديث</button></div>
-    <div id="libraryList" class="list"></div>
+    <div class="topline section" style="margin-top:0"><div class="title" style="margin:0">🎼 مكتبتي</div><button class="iconbtn" onclick="loadSongs()">تحديث</button></div>
+    <div id="library" class="list"></div>
   </section>
 
-  <section class="page" id="page-transfer">
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
     <div class="card">
-      <div class="title">💸 تحويل نقاط</div>
-      <div class="muted" id="transferInfo">حوّل نقاط لمستخدم آخر داخل التطبيق.</div>
-      <label>آيدي/رقم المستخدم المستلم</label>
-      <input id="trTarget" inputmode="numeric" placeholder="مثال: 2"/>
-      <label>عدد النقاط</label>
-      <input id="trAmount" inputmode="numeric" placeholder="مثال: 10"/>
-      <div class="row" style="margin-top:12px">
-        <button class="btn secondary" onclick="go('home')">رجوع</button>
-        <button class="btn" onclick="doTransfer()">تحويل</button>
+      <div class="title">⚙️ الإعدادات</div>
+      <div class="setRow">
+        <div><div style="font-weight:800">عدد المقاطع</div><div class="muted">مقاطع لكل توليد (1 إلى 4)</div></div>
+        <select id="tracks" onchange="setTracks()" style="width:auto;padding:10px 14px">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
       </div>
-    </div>
-  </section>
-
-  <section class="page" id="page-account">
-    <div class="card">
-      <div class="title">📊 حسابي</div>
-      <label>اسمك داخل التطبيق</label>
-      <input id="profileName" placeholder="اسمك"/>
-      <div class="row" style="margin-top:12px">
-        <button class="btn secondary" onclick="saveProfile()">حفظ الاسم</button>
-        <button class="btn ghost" onclick="go('admin')">لوحة الإدارة</button>
+      <div class="setRow">
+        <div><div style="font-weight:800">حفظ الغلاف</div><div class="muted">تنزيل صورة الغلاف مع الأغنية</div></div>
+        <button class="iconbtn" id="coverBtn" onclick="toggleCover()">مفعّل</button>
       </div>
       <hr class="sep"/>
-      <div class="muted">المعرف المحلي: <b id="myId">1</b></div>
-      <div class="muted" style="margin-top:6px">الرصيد: <b id="accPoints">0</b> — الأغاني: <b id="accSongs">0</b></div>
-    </div>
-  </section>
-
-  <section class="page" id="page-admin">
-    <div class="card">
-      <div class="title">🛠 لوحة الإدارة</div>
-      <div class="muted">أدخل PIN الإدارة (الافتراضي 1234 ويمكن تغييره من بناء التطبيق).</div>
-      <label>PIN</label>
-      <input id="adminPin" type="password" inputmode="numeric" placeholder="1234"/>
-      <button class="btn" style="margin-top:10px" onclick="adminLogin()">دخول</button>
-      <div id="adminBox" class="hidden">
-        <hr class="sep"/>
-        <label>شحن نقاط لمستخدم (ID)</label>
-        <input id="admTarget" inputmode="numeric" placeholder="1"/>
-        <label>عدد النقاط</label>
-        <input id="admAmount" inputmode="numeric" placeholder="50"/>
-        <button class="btn ok" style="margin-top:10px" onclick="adminAddPoints()">شحن النقاط</button>
-        <hr class="sep"/>
-        <div class="title">الإعدادات</div>
-        <label>سعر الأغنية</label><input id="setSongPrice" inputmode="numeric"/>
-        <label>سعر التعديل</label><input id="setEditPrice" inputmode="numeric"/>
-        <label>أقل تحويل</label><input id="setTrMin" inputmode="numeric"/>
-        <label>رسوم التحويل %</label><input id="setTrFee" inputmode="numeric"/>
-        <label>عدد المقاطع (1-4)</label><input id="setTracks" inputmode="numeric"/>
-        <button class="btn" style="margin-top:10px" onclick="saveSettings()">حفظ الإعدادات</button>
-      </div>
+      <button class="btn danger" onclick="clearAll()">مسح كل الأغاني</button>
     </div>
   </section>
 </div>
 
 <nav class="nav">
-  <button class="active" data-page="home" onclick="go('home',this)">الرئيسية</button>
-  <button data-page="create" onclick="go('create',this)">إنشاء</button>
+  <button class="active" data-page="create" onclick="go('create',this)">إنشاء</button>
   <button data-page="library" onclick="go('library',this)">مكتبتي</button>
-  <button data-page="transfer" onclick="go('transfer',this)">تحويل</button>
-  <button data-page="account" onclick="go('account',this)">حسابي</button>
+  <button data-page="settings" onclick="go('settings',this)">الإعدادات</button>
 </nav>
 
 <script>
-const API = location.origin;
-let ME = {id:1,name:'مستخدم',points:0,songs:0,invited:0};
-let SETTINGS = {};
-let ADMIN_PIN = '';
-function uid(){ return localStorage.getItem('uid') || '1'; }
-function setUid(v){ localStorage.setItem('uid', String(v||1)); }
-function showMsg(text, type=''){ const el=document.getElementById('msg'); el.className = 'notice '+(type||''); el.textContent=text; el.style.display=text?'block':'none'; setTimeout(()=>{ if(el.textContent===text) el.style.display='none'; }, 5000); }
-async function api(path, opts={}){
-  const r = await fetch(API+path, {method:opts.method||'GET', headers:{'Content-Type':'application/json','X-User-Id':uid(),'X-Admin-Pin':ADMIN_PIN, ...(opts.headers||{})}, body: opts.body?JSON.stringify(opts.body):undefined});
-  const t = await r.text(); let d={}; try{d=JSON.parse(t)}catch(e){d={ok:false,error:t}}
-  if(!r.ok && d.ok===undefined) d.ok=false;
-  return d;
-}
-function go(page, btn){
+const TEMPLATES = [
+  'أغنية عربية حماسية، إيقاع قوي، طبول وسنث، صوت رجالي، الأمل والفخر',
+  'أغنية هادئة رومانسية، غيتار acoustic، صوت ناعم، ليل وذكريات',
+  'أغنية بوب عصرية، إيقاع راقص، سنث وبيس، صوت نسائي، فرح',
+  'أغنية تراثية شرقية، عود وناي ودف، صوت أصيل، شوق وحنين',
+  'أغنية راب عربي، بيس ثقيل، إيقاع سريع، كلمات قوية',
+  'موسيقى تصويرية سينمائية، أوكسترا وبيانو، أجواء ملحمية'
+];
+let busy = false;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function msg(text,type){const e=$('msg');e.className='notice '+(type||'');e.textContent=text;e.style.display=text?'block':'none';if(text)setTimeout(()=>{if(e.textContent===text)e.style.display='none'},4500)}
+function go(page,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+page).classList.add('active');
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
-  if(page==='library') loadLibrary();
-  if(page==='account') loadMe();
+  $('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='library')loadSongs();
+  if(page==='settings')loadSettings();
 }
-function renderMe(){
-  document.getElementById('pillPoints').textContent = '💎 ' + ME.points;
-  document.getElementById('stPoints').textContent = ME.points;
-  document.getElementById('stSongs').textContent = ME.songs;
-  document.getElementById('stInv').textContent = ME.invited;
-  document.getElementById('hello').textContent = 'أهلًا ' + (ME.name||'') + ' 👋';
-  document.getElementById('myId').textContent = uid();
-  document.getElementById('accPoints').textContent = ME.points;
-  document.getElementById('accSongs').textContent = ME.songs;
-  document.getElementById('profileName').value = ME.name||'';
-  document.getElementById('priceChip').textContent = '🎧 السعر: ' + (SETTINGS.song_price||5) + ' نقطة';
-  document.getElementById('transferInfo').textContent = `حوّل نقاط لمستخدم آخر. أقل تحويل ${SETTINGS.transfer_min||5} نقطة — الرسوم ${SETTINGS.transfer_fee_pct||0}%.`;
+
+function initTemplates(){
+  $('tpls').innerHTML=TEMPLATES.map(t=>`<button class="tpl" onclick="useTpl(this)">${esc(t.split('،')[0])}</button>`).join('');
 }
-async function loadMe(){
-  const d = await api('/api/me');
-  if(d.ok){ ME=d.user; SETTINGS=d.settings||{}; setUid(ME.id||1); renderMe(); }
+function useTpl(btn){
+  const idx=[...$('tpls').children].indexOf(btn);
+  $('prompt').value=TEMPLATES[idx];
 }
-async function createSong(){
-  const prompt = document.getElementById('prompt').value.trim();
-  if(prompt.length < 5){ showMsg('اكتب وصف أطول للأغنية.','err'); return; }
-  const btn=document.getElementById('createBtn'); btn.disabled=true; btn.textContent='جارٍ الإرسال...';
-  const d = await api('/api/create_song',{method:'POST',body:{prompt}});
-  btn.disabled=false; btn.textContent='توليد الآن';
-  if(!d.ok){ showMsg(d.error||'فشل بدء التوليد','err'); loadMe(); return; }
-  document.getElementById('jobBox').classList.remove('hidden');
-  pollJob(d.job_id);
+
+function generate(){
+  if(busy)return;
+  const prompt=$('prompt').value.trim();
+  if(prompt.length<5){msg('اكتب وصف أطول للأغنية','err');return}
+  busy=true;$('genBtn').disabled=true;$('genBtn').textContent='جارٍ التوليد...';
+  $('jobBox').classList.remove('hidden');
+  $('jobStatus').className='notice';$('jobStatus').textContent='جاري التحضير...';
+  $('jobBar').style.width='15%';
+  try{App.generate(prompt)}catch(e){onError(String(e))}
 }
-async function pollJob(id){
-  const box=document.getElementById('jobStatus');
-  const bar=document.getElementById('jobBar');
-  let p=20;
-  const timer=setInterval(async()=>{
-    p=Math.min(95,p+7); bar.style.width=p+'%';
-    const d = await api('/api/job/'+id);
-    if(!d.ok) return;
-    const j=d.job||{};
-    box.className='notice ' + (j.status==='error'?'err': j.status==='done'?'ok':'');
-    box.textContent = j.progress || j.status || '...';
-    if(j.status==='done'){
-      clearInterval(timer); bar.style.width='100%';
-      showMsg('✅ تم إنشاء الأغنية وحفظها في مكتبتك.','ok');
-      document.getElementById('prompt').value='';
-      loadMe(); loadLibrary();
-    } else if(j.status==='error'){
-      clearInterval(timer); bar.style.width='100%';
-      showMsg(j.error||'حدث خطأ','err'); loadMe();
-    }
-  }, 2500);
-}
-async function loadLibrary(){
-  const d = await api('/api/library');
-  const root=document.getElementById('libraryList');
-  if(!d.ok){ root.innerHTML='<div class="notice err">تعذر تحميل المكتبة</div>'; return; }
-  const items=d.items||[];
-  if(!items.length){ root.innerHTML='<div class="card muted">لا توجد أغاني بعد. أنشئ أول أغنية 🎵</div>'; return; }
-  root.innerHTML = items.map(it=>`
+window.onProgress=function(stage,text,pct){
+  $('jobStatus').className='notice';
+  $('jobStatus').textContent=text||stage;
+  const p=Math.max(10,Math.min(96,pct));
+  $('jobBar').style.width=p+'%';
+};
+window.onDone=function(json){
+  busy=false;$('genBtn').disabled=false;$('genBtn').textContent='✨ توليد الأغنية';
+  $('jobBar').style.width='100%';
+  $('jobStatus').className='notice ok';$('jobStatus').textContent='✅ تم إنشاء الأغنية وحفظها في مكتبتك';
+  msg('✅ تم بنجاح — افتح مكتبتي للاستماع','ok');
+  $('prompt').value='';
+  loadSongs();
+};
+window.onError=function(text){
+  busy=false;$('genBtn').disabled=false;$('genBtn').textContent='✨ توليد الأغنية';
+  $('jobBox').classList.add('hidden');
+  msg(text||'حدث خطأ أثناء التوليد','err');
+};
+
+function loadSongs(){
+  let items=[];
+  try{items=JSON.parse(App.songs())}catch(e){}
+  const root=$('library');
+  if(!items.length){root.innerHTML='<div class="card empty"><span class="em">🎼</span>لا توجد أغاني بعد.<br>أنشئ أول أغنية من تبويب «إنشاء».</div>';return}
+  root.innerHTML=items.map(it=>`
     <div class="song">
-      <div class="cover">${it.cover_url?`<img src="${it.cover_url}" alt="">`:'🎵'}</div>
+      <div class="cover">${it.cover?`<img src="${it.cover}" alt="">`:'🎵'}</div>
       <div class="meta">
-        <div class="name">${esc(it.title||'أغنية')}</div>
-        <div class="desc">${esc(it.prompt||'')}</div>
-        <audio controls preload="none" src="${it.audio_url}"></audio>
+        <div class="name">${esc(it.title)}</div>
+        <div class="desc">${esc(it.prompt)}</div>
+        <audio controls preload="none" src="${it.audio}"></audio>
       </div>
+      <button class="del" onclick="delSong(${it.id})">حذف</button>
     </div>`).join('');
 }
-function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]))}
-async function doTransfer(){
-  const target=parseInt(document.getElementById('trTarget').value||'0',10);
-  const amount=parseInt(document.getElementById('trAmount').value||'0',10);
-  const d = await api('/api/transfer',{method:'POST',body:{target,amount}});
-  showMsg(d.message || d.error || 'تم', d.ok?'ok':'err');
-  loadMe();
+function delSong(id){
+  if(!confirm('حذف هذه الأغنية؟'))return;
+  App.deleteSong(id);loadSongs();msg('تم الحذف','ok');
 }
-async function saveProfile(){
-  const name=document.getElementById('profileName').value.trim()||'مستخدم';
-  const d = await api('/api/profile',{method:'POST',body:{name}});
-  if(d.ok){ showMsg('تم حفظ الاسم','ok'); loadMe(); } else showMsg(d.error||'خطأ','err');
+
+function loadSettings(){
+  $('tracks').value=String(App.tracksLimit());
+  $('coverBtn').textContent=App.keepCover()?'مفعّل':'متوقف';
+  $('coverBtn').className=App.keepCover()?'iconbtn':'btn secondary';
 }
-async function adminLogin(){
-  ADMIN_PIN = document.getElementById('adminPin').value.trim();
-  const d = await api('/api/admin/login',{method:'POST',body:{pin:ADMIN_PIN}});
-  if(d.ok){ document.getElementById('adminBox').classList.remove('hidden'); showMsg('تم دخول الإدارة','ok');
-    document.getElementById('setSongPrice').value=SETTINGS.song_price||5;
-    document.getElementById('setEditPrice').value=SETTINGS.edit_price||2;
-    document.getElementById('setTrMin').value=SETTINGS.transfer_min||5;
-    document.getElementById('setTrFee').value=SETTINGS.transfer_fee_pct||0;
-    document.getElementById('setTracks').value=SETTINGS.tracks_limit||2;
-  } else { ADMIN_PIN=''; showMsg('PIN غير صحيح','err'); }
+function setTracks(){App.setTracksLimit(parseInt($('tracks').value,10)||2);msg('تم الحفظ','ok')}
+function toggleCover(){App.setKeepCover(!App.keepCover());loadSettings();msg('تم الحفظ','ok')}
+function clearAll(){
+  if(!confirm('مسح كل الأغاني من المكتبة؟'))return;
+  App.clearSongs();loadSongs();msg('تم مسح المكتبة','ok');
 }
-async function adminAddPoints(){
-  const target=parseInt(document.getElementById('admTarget').value||'0',10);
-  const amount=parseInt(document.getElementById('admAmount').value||'0',10);
-  const d=await api('/api/admin/add_points',{method:'POST',body:{target,amount}});
-  showMsg(d.ok?('تم الشحن. الرصيد الجديد: '+d.balance): (d.error||'خطأ'), d.ok?'ok':'err'); loadMe();
-}
-async function saveSettings(){
-  const body={song_price:+document.getElementById('setSongPrice').value||5, edit_price:+document.getElementById('setEditPrice').value||2, transfer_min:+document.getElementById('setTrMin').value||5, transfer_fee_pct:+document.getElementById('setTrFee').value||0, tracks_limit:+document.getElementById('setTracks').value||2};
-  const d=await api('/api/admin/settings',{method:'POST',body});
-  showMsg(d.ok?'تم حفظ الإعدادات':'خطأ', d.ok?'ok':'err'); loadMe();
-}
-loadMe();
+
+initTemplates();loadSettings();
 </script>
 </body>
 </html>

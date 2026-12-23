@@ -1,103 +1,160 @@
 package com.mh.singeressambot;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
-    private WebView webView;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean loaded = false;
+    private WebView web;
+    private Store store;
+    private Engine engine;
+    private File mediaDir;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        getWindow().setStatusBarColor(Color.parseColor("#0f1115"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0f1115"));
 
-        askNotificationPermission();
-        Intent i = new Intent(this, BackendService.class);
-        ContextCompat.startForegroundService(this, i);
+        store = new Store(this);
+        mediaDir = store.songsDir();
+        engine = new Engine(store, mediaDir);
 
-        webView = findViewById(R.id.webview);
-        WebSettings ws = webView.getSettings();
+        web = new WebView(this);
+        setContentView(web);
+        WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
-        ws.setAllowContentAccess(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        web.setWebViewClient(new WebViewClient() {
             @Override
-            public void handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack();
-                else finish();
+            public WebResourceResponse shouldInterceptRequest(WebView v, String url) {
+                if (url == null || !url.startsWith("https://singer.local/")) return super.shouldInterceptRequest(v, url);
+                String name = url.substring("https://singer.local/".length());
+                int q = name.indexOf('?');
+                if (q > 0) name = name.substring(0, q);
+                if (name.contains("/") || name.contains("..")) return errorResponse();
+                File f = new File(mediaDir, name);
+                if (!f.exists() || !f.isFile()) return errorResponse();
+                try {
+                    String mime = name.endsWith(".mp3") || name.endsWith(".m4a") ? "audio/mpeg"
+                            : name.endsWith(".jpg") || name.endsWith(".jpeg") ? "image/jpeg"
+                            : name.endsWith(".png") ? "image/png"
+                            : name.endsWith(".webp") ? "image/webp" : "application/octet-stream";
+                    Map<String, String> headers = new HashMap<>();
+                    headers.put("Accept-Ranges", "bytes");
+                    headers.put("Cache-Control", "public, max-age=86400");
+                    headers.put("Access-Control-Allow-Origin", "*");
+                    return new WebResourceResponse(mime, null, 200, "OK", headers, new FileInputStream(f));
+                } catch (Exception e) {
+                    return errorResponse();
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return !url.startsWith("file://") && !url.startsWith("https://singer.local/");
             }
         });
 
-        waitForBackendAndLoad();
+        web.addJavascriptInterface(new Bridge(), "App");
+        web.loadUrl("file:///android_asset/index.html");
     }
 
-    private void waitForBackendAndLoad() {
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (loaded) return;
-                new Thread(() -> {
-                    boolean ok = ping();
-                    runOnUiThread(() -> {
-                        if (ok) {
-                            loaded = true;
-                            webView.loadUrl("http://127.0.0.1:8765/");
-                        } else {
-                            waitForBackendAndLoad();
-                        }
-                    });
-                }).start();
-            }
-        }, 700);
+    private WebResourceResponse errorResponse() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                new HashMap<>(), new ByteArrayInputStream(new byte[0]));
     }
 
-    private boolean ping() {
+    @Override
+    public void onBackPressed() {
+        finish();
+    }
+
+    private void js(String code) {
+        runOnUiThread(() -> web.evaluateJavascript(code, null));
+    }
+
+    private String q(String s) {
         try {
-            URL url = new URL("http://127.0.0.1:8765/api/status");
-            HttpURLConnection c = (HttpURLConnection) url.openConnection();
-            c.setConnectTimeout(800);
-            c.setReadTimeout(800);
-            c.connect();
-            int code = c.getResponseCode();
-            c.disconnect();
-            return code >= 200 && code < 500;
+            return JSONObject.quote(s == null ? "" : s);
         } catch (Exception e) {
-            return false;
+            return "\"\"";
         }
     }
 
-    private void askNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
+    class Bridge {
+        @JavascriptInterface
+        public void generate(String prompt) {
+            final String p = prompt == null ? "" : prompt.trim();
+            if (p.length() < 3) {
+                js("window.onError && window.onError('اكتب وصف أطول للأغنية')");
+                return;
             }
+            new Thread(() -> {
+                try {
+                    JSONArray songs = engine.generate(p, (stage, text, pct) ->
+                            js("window.onProgress && window.onProgress(" + q(stage) + "," + q(text) + "," + pct + ")"));
+                    js("window.onDone && window.onDone(" + songs.toString() + ")");
+                } catch (Exception e) {
+                    js("window.onError && window.onError(" + q(e.getMessage() == null ? "فشل التوليد" : e.getMessage()) + ")");
+                }
+            }, "gen").start();
+        }
+
+        @JavascriptInterface
+        public String songs() {
+            return store.songs().toString();
+        }
+
+        @JavascriptInterface
+        public boolean deleteSong(long id) {
+            return store.deleteSong(id);
+        }
+
+        @JavascriptInterface
+        public void clearSongs() {
+            store.clearSongs();
+        }
+
+        @JavascriptInterface
+        public int tracksLimit() {
+            return store.tracksLimit();
+        }
+
+        @JavascriptInterface
+        public void setTracksLimit(int v) {
+            store.setSetting("tracks_limit", String.valueOf(Math.max(1, Math.min(4, v))));
+        }
+
+        @JavascriptInterface
+        public boolean keepCover() {
+            return store.keepCover();
+        }
+
+        @JavascriptInterface
+        public void setKeepCover(boolean v) {
+            store.setSetting("keep_cover", v ? "1" : "0");
         }
     }
 }
