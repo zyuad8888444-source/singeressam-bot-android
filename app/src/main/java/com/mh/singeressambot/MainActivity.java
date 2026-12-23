@@ -280,6 +280,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void resetAccounts() {
+            store.clearAccounts();
+            Engine.clearWarm();
+        }
+
+        @JavascriptInterface
         public String songs() {
             return store.songs().toString();
         }

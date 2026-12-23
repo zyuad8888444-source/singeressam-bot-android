@@ -215,8 +215,11 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 
   </div>
   <div class="card">
     <div class="hero">إدارة المكتبة 🗂️</div>
-    <p class="sub">مسح كل الأغاني والملفات المحفوظة نهائيًا.</p>
-    <button class="btn danger" onclick="clearAll()">مسح كل الأغاني</button>
+    <p class="sub">مسح كل الأغاني أو تجديد جلسة المحرك عند ظهور خطأ 403.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost" onclick="resetEngine()">تجديد جلسة المحرك</button>
+      <button class="btn danger" onclick="clearAll()">مسح كل الأغاني</button>
+    </div>
   </div>
 </section>
 </main>
@@ -363,6 +366,10 @@ audio.addEventListener('timeupdate',function(){
 audio.addEventListener('ended',nextTrack);
 audio.addEventListener('play',function(){$('pPlay').textContent='⏸';refreshActive()});
 audio.addEventListener('pause',function(){$('pPlay').textContent='▶';refreshActive()});
+function resetEngine(){
+  try{App.resetAccounts();toast('تم تجديد جلسة المحرك — جرّب التوليد مجددًا')}
+  catch(e){toast('تعذر التجديد')}
+}
 function del(id){if(App.deleteSong(id)){
   if(idx>=0&&SONGS[idx]&&SONGS[idx].id===id){audio.pause();idx=-1;$('player').classList.remove('show')}
   toast('تم الحذف');loadLibrary();loadSettings()}}

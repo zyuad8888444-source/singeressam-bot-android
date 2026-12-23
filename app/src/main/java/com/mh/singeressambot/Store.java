@@ -115,6 +115,10 @@ class Store extends SQLiteOpenHelper {
         db.execSQL("DELETE FROM engine_accounts WHERE id NOT IN (SELECT id FROM engine_accounts ORDER BY last_ok DESC LIMIT 8)");
     }
 
+    void clearAccounts() {
+        getWritableDatabase().execSQL("DELETE FROM engine_accounts");
+    }
+
     void markAccount(String email, String status) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();

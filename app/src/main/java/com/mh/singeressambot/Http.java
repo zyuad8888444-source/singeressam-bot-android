@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Random;
 
 class Http {
-    static final String UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+    static final String UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
     static class Resp {
         int code;
@@ -71,6 +71,13 @@ class Http {
             return cookies.containsKey("better-auth.session_token") || cookies.containsKey("better-auth.session_data");
         }
 
+        String bearer() {
+            String tok = cookies.get("better-auth.session_token");
+            if (tok == null || tok.isEmpty()) return "";
+            int dot = tok.indexOf('.');
+            return dot > 0 ? tok.substring(0, dot) : tok;
+        }
+
         void capture(Resp r) {
             List<String> set = r.headers.get("Set-Cookie");
             if (set == null) {
@@ -113,7 +120,12 @@ class Http {
             c.setReadTimeout(readMs);
             c.setRequestMethod(method);
             c.setRequestProperty("User-Agent", UA);
-            c.setRequestProperty("Accept", "*/*");
+            c.setRequestProperty("Accept", "application/json, text/plain, */*");
+            c.setRequestProperty("Accept-Language", "en-US,en;q=0.9,ar;q=0.8");
+            c.setRequestProperty("Sec-Fetch-Site", "same-origin");
+            c.setRequestProperty("Sec-Fetch-Mode", "cors");
+            c.setRequestProperty("Sec-Fetch-Dest", "empty");
+            c.setRequestProperty("X-Requested-With", "XMLHttpRequest");
             if (s != null) {
                 if (!s.json.isEmpty()) c.setRequestProperty("Content-Type", s.json);
                 if (!s.origin.isEmpty()) c.setRequestProperty("Origin", s.origin);
@@ -176,6 +188,10 @@ class Http {
 
     static Resp post(Session s, String url, String jsonBody) throws Exception {
         return req(s, "POST", url, jsonBody, null, 15000, 60000, true);
+    }
+
+    static Resp post(Session s, String url, String jsonBody, Map<String, String> extra) throws Exception {
+        return req(s, "POST", url, jsonBody, extra, 15000, 60000, true);
     }
 
     static byte[] readAll(InputStream in) throws Exception {

@@ -15,6 +15,10 @@ class Engine {
 
     private static Http.Session warmSession;
 
+    static void clearWarm() {
+        warmSession = null;
+    }
+
     private final Store store;
     private final File dir;
 
@@ -166,11 +170,18 @@ class Engine {
     }
 
     private Http.Session getSession(Progress p, String failedEmail) throws Exception {
+        return getSession(p, failedEmail, false);
+    }
+
+    private Http.Session getSession(Progress p, String failedEmail, boolean forceNew) throws Exception {
         if (failedEmail != null && !failedEmail.isEmpty()) store.markAccount(failedEmail, "dead");
-        Http.Session reused = reuse();
-        if (reused != null) {
-            p.on("auth", "استخدام حساب محفوظ", 10);
-            return reused;
+        if (forceNew) warmSession = null;
+        if (!forceNew) {
+            Http.Session reused = reuse();
+            if (reused != null) {
+                p.on("auth", "استخدام حساب محفوظ", 10);
+                return reused;
+            }
         }
         return createAccount(p);
     }
@@ -178,8 +189,10 @@ class Engine {
     JSONArray generate(String prompt, Progress p) throws Exception {
         String failedEmail = null;
         Exception last = null;
+        boolean forceNew = false;
         for (int attempt = 1; attempt <= store.maxAttempts(); attempt++) {
-            Http.Session s = getSession(p, failedEmail);
+            Http.Session s = getSession(p, failedEmail, forceNew);
+            forceNew = false;
             failedEmail = null;
             p.on("gen", "إرسال الطلب للمحرك...", 20);
             try {
@@ -193,9 +206,21 @@ class Engine {
                         + ",\"customMode\":" + store.customMode()
                         + ",\"title\":\"\",\"style\":" + JSONObject.quote(style) + "}";
                 Http.Resp r = Http.post(s, BASE + "/api/p1_generate/suno", genBody);
-                if (r.code == 401 || r.code == 402) {
+                if (r.code == 403) {
+                    String bearer = s.bearer();
+                    if (!bearer.isEmpty()) {
+                        java.util.Map<String, String> h = new java.util.HashMap<>();
+                        h.put("Authorization", "Bearer " + bearer);
+                        Http.Resp r2 = Http.post(s, BASE + "/api/p1_generate/suno", genBody, h);
+                        if (r2.code == 200) r = r2;
+                    }
+                }
+                if (r.code == 401 || r.code == 402 || r.code == 403) {
                     failedEmail = firstSessionEmail(s);
-                    last = new Exception("engine " + r.code);
+                    last = new Exception("engine " + r.code + (r.body.isEmpty() ? "" : ": " + snippet(r.body)));
+                    forceNew = (r.code == 403);
+                    warmSession = null;
+                    Thread.sleep(600L * attempt);
                     continue;
                 }
                 JSONObject resp = new JSONObject(r.body);
@@ -210,8 +235,9 @@ class Engine {
                 boolean finished = false;
                 while (System.currentTimeMillis() < deadline) {
                     Http.Resp pr = Http.fastGet(s, BASE + "/api/p1_callbacks/suno?taskId=" + Http.enc(taskId));
-                    if (pr.code == 401) {
+                    if (pr.code == 401 || pr.code == 403) {
                         failedEmail = firstSessionEmail(s);
+                        last = new Exception("poll " + pr.code);
                         break;
                     }
                     try {
@@ -236,8 +262,9 @@ class Engine {
                 }
                 p.on("fetch", "جلب النتيجة...", 70);
                 Http.Resp cr = Http.get(s, BASE + "/api/creation?id=" + Http.enc(creationId));
-                if (cr.code == 401) {
+                if (cr.code == 401 || cr.code == 403) {
                     failedEmail = firstSessionEmail(s);
+                    last = new Exception("creation " + cr.code);
                     continue;
                 }
                 if (cr.code != 200) {
@@ -340,6 +367,12 @@ class Engine {
             }
         }
         throw new Exception(last == null ? "فشل التوليد" : last.getMessage());
+    }
+
+    private String snippet(String body) {
+        if (body == null) return "";
+        String s = body.replaceAll("\\s+", " ").trim();
+        return s.length() > 160 ? s.substring(0, 160) : s;
     }
 
     private String firstSessionEmail(Http.Session s) {
