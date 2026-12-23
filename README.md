@@ -1,25 +1,20 @@
-# SingerEssamBot Android (APK)
+# SingerEssam Android App
 
-تطبيق أندرويد يشغّل بوت تيليجرام `SingerEssamBot.py` داخل الهاتف عبر خدمة أمامية (Foreground Service) + Chaquopy.
+تطبيق أندرويد (وليس تشغيل بوت تيليجرام) يقدم نفس منطق/ميزات SingerEssam داخل التطبيق:
+- إنشاء أغنية من وصف (توليد + حفظ محلي)
+- المكتبة وتشغيل/عرض الأغاني والغلاف
+- الرصيد والنقاط
+- تحويل نقاط بين مستخدمين (محليًا داخل التطبيق حسب ID)
+- لوحة إدارة (PIN افتراضي 1234): شحن نقاط، تغيير سعر الأغنية/التعديل، حد التحويل/الرسوم/عدد المقاطع
 
-## التشغيل
-1. ثبت APK.
-2. افتح التطبيق.
-3. تأكد من التوكن/آيدي الأدمن/الدعم.
-4. اضغط **تشغيل البوت**.
-5. امنح صلاحية الإشعارات، واستثنِ التطبيق من توفير البطارية.
+## المعمارية
+- الواجهة: WebView (ملف `app/src/main/assets/index.html`)
+- الخلفية المحلية: Python (Chaquopy) يشغّل خادم محلي `127.0.0.1:8765` (`app_backend.py`) ويعيد استخدام منطق `SingerEssamBot.py` للتوليد/DB/الإعدادات.
+- الخدمة: `BackendService` Foreground Service.
 
-## البناء محليًا
+## البناء
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :app:assembleDebug
 ```
-الخرج: `app/build/outputs/apk/debug/app-debug.apk`
-
-## GitHub Actions
-Workflow: `.github/workflows/build-apk.yml` يبني APK debug ويرفعه Artifact وأيضًا يمكن تنزيله من Actions.
-
-## ملاحظات
-- البيانات تُحفظ داخل: `Android/data/com.mh.singeressambot/files/botdata/`
-- إيقاف البوت من زر الإيقاف أو من إشعار الخدمة.

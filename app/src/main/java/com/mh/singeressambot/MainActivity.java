@@ -1,90 +1,96 @@
 package com.mh.singeressambot;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import java.io.File;
-import java.io.RandomAccessFile;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends AppCompatActivity {
-    private EditText tokenInput;
-    private EditText adminInput;
-    private EditText supportInput;
-    private TextView statusText;
-    private TextView logText;
-    private Prefs prefs;
+    private WebView webView;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() {
-        @Override
-        public void run() {
-            refreshStatus();
-            readLogTail();
-            handler.postDelayed(this, 2000);
-        }
-    };
+    private boolean loaded = false;
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        prefs = new Prefs(this);
-        tokenInput = findViewById(R.id.tokenInput);
-        adminInput = findViewById(R.id.adminInput);
-        supportInput = findViewById(R.id.supportInput);
-        statusText = findViewById(R.id.statusText);
-        logText = findViewById(R.id.logText);
-        Button saveBtn = findViewById(R.id.saveBtn);
-        Button startBtn = findViewById(R.id.startBtn);
-        Button stopBtn = findViewById(R.id.stopBtn);
+        askNotificationPermission();
+        Intent i = new Intent(this, BackendService.class);
+        ContextCompat.startForegroundService(this, i);
 
-        tokenInput.setText(prefs.getToken());
-        adminInput.setText(prefs.getAdminId());
-        supportInput.setText(prefs.getSupportUser());
+        webView = findViewById(R.id.webview);
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
 
-        saveBtn.setOnClickListener(v -> {
-            save();
-            Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView.canGoBack()) webView.goBack();
+                else finish();
+            }
         });
 
-        startBtn.setOnClickListener(v -> {
-            save();
-            askNotificationPermission();
-            Intent i = new Intent(this, BotService.class).setAction(BotService.ACTION_START);
-            ContextCompat.startForegroundService(this, i);
-            prefs.setAutostart(true);
-            statusText.setText(R.string.status_starting);
-            Toast.makeText(this, "تم بدء البوت", Toast.LENGTH_SHORT).show();
-        });
-
-        stopBtn.setOnClickListener(v -> {
-            Intent i = new Intent(this, BotService.class).setAction(BotService.ACTION_STOP);
-            startService(i);
-            prefs.setAutostart(false);
-            statusText.setText(R.string.status_stopped);
-        });
-
-        if (prefs.getAutostart() && !BotService.isRunning()) {
-            Intent i = new Intent(this, BotService.class).setAction(BotService.ACTION_START);
-            ContextCompat.startForegroundService(this, i);
-        }
+        waitForBackendAndLoad();
     }
 
-    private void save() {
-        prefs.save(tokenInput.getText().toString(), adminInput.getText().toString(), supportInput.getText().toString(), prefs.getAutostart());
+    private void waitForBackendAndLoad() {
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (loaded) return;
+                new Thread(() -> {
+                    boolean ok = ping();
+                    runOnUiThread(() -> {
+                        if (ok) {
+                            loaded = true;
+                            webView.loadUrl("http://127.0.0.1:8765/");
+                        } else {
+                            waitForBackendAndLoad();
+                        }
+                    });
+                }).start();
+            }
+        }, 700);
+    }
+
+    private boolean ping() {
+        try {
+            URL url = new URL("http://127.0.0.1:8765/api/status");
+            HttpURLConnection c = (HttpURLConnection) url.openConnection();
+            c.setConnectTimeout(800);
+            c.setReadTimeout(800);
+            c.connect();
+            int code = c.getResponseCode();
+            c.disconnect();
+            return code >= 200 && code < 500;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void askNotificationPermission() {
@@ -93,54 +99,5 @@ public class MainActivity extends AppCompatActivity {
                 ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
             }
         }
-    }
-
-    private void refreshStatus() {
-        statusText.setText(BotService.isRunning() ? R.string.status_running : R.string.status_stopped);
-    }
-
-    private void readLogTail() {
-        try {
-            File dir = getExternalFilesDir(null);
-            if (dir == null) dir = getFilesDir();
-            File log = new File(new File(dir, "botdata"), "bot.log");
-            if (!log.exists()) {
-                logText.setText("لا يوجد سجل بعد.");
-                return;
-            }
-            String tail = tail(log, 3500);
-            if (tail.isEmpty()) tail = "السجل فارغ.";
-            logText.setText(tail);
-        } catch (Exception e) {
-            logText.setText("تعذر قراءة السجل: " + e.getMessage());
-        }
-    }
-
-    private String tail(File file, int maxBytes) throws Exception {
-        long len = file.length();
-        long start = Math.max(0, len - maxBytes);
-        try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
-            raf.seek(start);
-            byte[] bytes = new byte[(int) (len - start)];
-            raf.readFully(bytes);
-            String s = new String(bytes);
-            if (start > 0) {
-                int nl = s.indexOf('\n');
-                if (nl >= 0 && nl + 1 < s.length()) s = s.substring(nl + 1);
-            }
-            return s.trim();
-        }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        handler.post(tick);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        handler.removeCallbacks(tick);
     }
 }

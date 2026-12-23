@@ -9,3 +9,5 @@
 .cxx
 app/build
 *.keystore
+__pycache__/
+*.pyc
